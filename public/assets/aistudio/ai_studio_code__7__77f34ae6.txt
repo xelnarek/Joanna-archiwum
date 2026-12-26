@@ -1,0 +1,125 @@
+Zbuduj kompletną, butikową i dopracowaną w każdym detalu aplikację webową w **React + TypeScript + Tailwind CSS + Lucide Icons + Recharts** o nazwie **"Ogród Opowieści Joanny"** (podtytuł: *Libros, Juegos y Kluska*). Jest to osobisty katalog książek, e-booków, audiobooków, gier i DLC przeżytych przez Joannę (domyślny rok `2026`, z pełnym przełączaniem lat), połączony z **interaktywną Księgą Roku z przewracanymi stronami (Flipbook)**, ogrodem kwiatowym SVG, dziennikiem sesji, skrzynką propozycji od męża, recenzjami i eksportem PNG/PDF.
+
+### ZASADY ARCHITEKTURY I NIEZAWODNOŚCI
+* Podziel kod przejrzyście: `src/types.ts`, `src/data/seedData.ts`, `src/utils/storage.ts`, `src/utils/covers.ts`, `src/utils/formatters.ts`, `src/utils/wrappedCanvas.ts`, `src/utils/paperSound.ts`, `src/components/common/SignaturePad.tsx`, `src/components/common/RoseRating.tsx`, `src/components/illustrations/FlamencoArt.tsx`, `src/components/illustrations/KluskaMascot.tsx`, `src/components/illustrations/BloomingGarden.tsx`, oraz osobne moduły widoków (`Dashboard`, `Catalog`, `YearBook`, `Garden`, `CalendarSessions`, `Stats`, `Wishlist`, `ProposalsAndAi`, `Settings`).
+* **100% po polsku** (naturalny, ciepły język) z poprawną odmianą liczebników (`1 książka / 2 książki / 5 książek`, `1 gra / 2 gry / 5 gier`, `1 godzina / 2 godziny / 5 godzin`, `1 róża / 2 róże / 5 róż`, `1 dzień / 2 dni`).
+* Zero `TODO` i zero martwych przycisków. Klawisz `Escape` zamyka otwarte modale/drawery.
+* Obsługa `QuotaExceededError` w `localStorage` z czytelnym polskim komunikatem (toast), bez crashowania aplikacji.
+
+---
+
+### 1. DESIGN, TYPOGRAFIA, 3 MOTYWY I GRAFIKI SVG
+
+#### A. Czcionki (Google Fonts z pełnym `latin-ext` dla polskich znaków!)
+* Nagłówki, tytuły, okładka Księgi Roku, cytaty: `Cormorant Garamond` (400–700, kursywa)
+* Interfejs, statystyki, wykresy, tabele: `Plus Jakarta Sans` (400–700)
+* Pismo odręczne (dedykacje, notatki na marginesie, przedmowa/posłowie): przełącznik w Ustawieniach między **`Caveat`** (domyślne, naturalny charakter pisma) a **`Patrick Hand`** (nieco bardziej równomierne).
+
+#### B. 3 Motywy kolorystyczne (zmienne CSS `:root`, szybki przełącznik w nagłówku)
+1. **Noc w Sewilli (domyślny):** papier czerpany `#FBF6F0` (subtelne ziarno SVG opacity 0.03), karty `#FFFFFF` i len `#F3EAE0`, linie `#E6D5C4`, akcent karmazyn flamenco `#7A1E2C` (hover `#5B1420`), terakota `#C0654A`, szałwia `#546853`, złoto `#C59B5F`, tekst `#2B2120` / `#6E5D59`.
+2. **Ogród Oliwny (jasny botaniczny):** porcelana `#F7F9F5`, len `#EBF0E7`, linie `#D8E1D3`, akcent głęboka szałwia `#3F5A45`, terakota `#C06B4E`, złoto `#B9975B`, tekst `#242B24`.
+3. **Wieczór Flamenco (ciemny aksamit / do czytania w nocy):** `#171113`, karty `#22181B`, linie `#3A292E`, akcent malinowe bordo `#C44257`, różane złoto `#D4A373`, szałwia `#7D9B76`, tekst `#F5ECE4` / `#BAA7A1`.
+
+#### C. Autorskie grafiki SVG (`FlamencoArt.tsx`) & Elementy Interaktywne
+* **`ArcoFrame`:** andaluzyjskie łuki półkoliste i podkowiaste (hero, okładki, strona tytułowa).
+* **`AbanicoDivider`:** subtelny rozdzielnik sekcji inspirowany hiszpańskim wachlarzem.
+* **`AzulejoCorner`:** geometryczno-botaniczne narożniki (karty KPI, koperta, wydruk, strony Księgi).
+* **Rośliny i elementy:** róża damasceńska, goździk (*clavel*), peonia, lawenda, słonecznik, gałązka oliwna, andaluzyjska latarenka ogrodowa.
+* **`WaxSealBadge`:** karbowane lakowe pieczęcie z tłoczoną ikoną.
+* **`RoseRating.tsx`:** ocena `0–5` z krokiem `0.5` realizowana bezproblemowo przez nakładkę CSS `clip-path: inset(0 50% 0 0)` (zero konfliktów ID w SVG!).
+* **Animacja ukończenia:** 18 delikatnie opadających płatków róż (CSS keyframes, `pointer-events-none`, ~3 s).
+* **`KluskaMascot.tsx`:** uroczy wektorowy portret pieska w 5 strojach (`reading`, `gaming`, `flamenco` z różą za uchem!, `sleeping` przy herbatce, `cheering`) + możliwość wgrania prawdziwego zdjęcia Kluski (kompresja `<canvas>` do 320px JPEG) i powrotu do ilustracji SVG. W Kąciku Kluski dynamiczne, ciepłe teksty liczone ze statystyk.
+* **`SignaturePad.tsx`:** lekkie płótno HTML5 `<canvas>` umożliwiające **prawdziwy odręczny podpis lub mały rysunek** (myszka, palec na telefonie, rysik), wybór koloru atramentu (bordo, sepia, złoto, szałwia), przycisk *Cofnij* / *Wyczyść* i zapis lekkiego przezroczystego PNG Base64 (maks. ~320×120px).
+
+---
+
+### 2. ARCHITEKTURA EKRANU I NAWIGACJA
+* **Desktop (`lg+`):**
+  * **Lewy pasek boczny (`272px`, sticky, `h-screen`):** logo *Ex Libris* z różą, przełącznik roku (`2025`, `2026`, `2027`, `Wszystkie`, `+ Dodaj rok`), nawigacja (**Pulpit**, **Katalog**, **Księga Roku**, **Ogród Roku**, **Kalendarz & Sesje**, **Statystyki**, **Lista Marzeń** z licznikiem, **Koperta & Polecajki**, **Ustawienia & Kopia**), kompaktowy **Kącik Kluski**, szybki przycisk timera **„Start sesji”** oraz skrót eksportu JSON.
+  * **Główny obszar (`max-w-[1380px]`, padding `28px–40px`):** sticky topbar (`backdrop-blur`) z wyszukiwarką (`Ctrl+K` / `/`), ikoną złotej Koperty z kropką nieodczytanych propozycji, przełącznikiem motywu i przyciskiem **`+ Dodaj pozycję`**.
+* **Mobile (`< lg`):** kompaktowy górny pasek + dolny pasek z 5 skrótami (`Pulpit`, `Katalog`, `Księga`, `Ogród`, `Więcej` -> szuflada z resztą zakładek).
+* **Pływający widget timera:** działa podczas przełączania zakładek (Pauza / Zapisz sesję / Anuluj).
+* **Reguła filtrowania lat:** Pozycje `wishlist` są wspólne i widoczne zawsze. Pozycje `completed` / `abandoned` / `paused` przypisują się do roku z `endDate` (lub ręcznego pola `year`). Pozycje `in_progress` pojawiają się w wybranym bieżącym roku i w `Wszystkie`.
+
+---
+
+### 3. MODEL DANYCH (`src/types.ts`)
+`CatalogItem`:
+* `id`, `title`, `creator`, `seriesName?`, `seriesNumber?`
+* `category`: `'book' | 'ebook' | 'audiobook' | 'game' | 'dlc'`
+* `status`: `'completed' | 'in_progress' | 'wishlist' | 'paused' | 'abandoned'`
+* `year`, `startDate?`, `endDate?` (auto-wyliczanie liczby dni kalendarzowych)
+* `hours`, `minutes`, `sumFromSessions`: boolean (czy automatycznie sumować czas z `sessions`, domyślnie `false`, by nigdy nie nadpisać ręcznie wpisanego czasu!)
+* `pages?`, `currentPage?`, `progressPercent?` (`0–100`), `currentCheckpoint?`
+* `platform`, `source?`, `genre`, `difficultyOrPace?` (`'lekka' | 'wyważona' | 'wymagająca'`), `companion?` (`'solo' | 'z Kluską' | 'z mężem' | 'klub / znajomi'`), `placeContext?`
+* `coverUrl?` + `proceduralCover`: `{ palette, motif, archStyle }`
+* `memories?`: do 3 skompresowanych zdjęć Base64 (`{ id, dataUrl, caption }`)
+* `rating`: `0 | 0.5–5`, `subRatings?`: `{ story?, atmosphere?, emotions?, artOrStyle? }`
+* `kluskaApproved`, `wouldReplayOrReread`, `isFavoriteOfYear` (*Perła Roku*), `moodTags`: string[]
+* `shortReview`, `hasSpoilers`, `personalComment` (odręczna notatka), `favoriteQuote?`, `recommendedBy?`
+* Wishlist: `priority?` (`'high' | 'medium' | 'low'`), `estimatedHours?`, `externalLink?`
+* `sessions`: Array<{ `id`, `date`, `minutes`, `pagesRead?`, `note?` }>
+
+Dodatkowe rekordy:
+* `yearBooks`: mapa po latach `{ coverColor: 'burgundy' | 'olive' | 'velvet' | 'terracotta', customTitle?, husbandDedication?, preface?, afterword?, favoriteEveningWithKluska?, nextYearWish?, signatureDataUrl?, isSealed?: boolean, sealedDate?: string }`
+* `proposals` (*Koperta od Męża*): `{ id, title, creator, category, message, fromName, dateAdded, estimatedHours?, coverUrl?, signatureDataUrl?, status: 'pending' | 'accepted' | 'later' }`
+* `yearlyGoals`: mapa `{ books, games, hours, pages }`
+* `settings`: `{ theme, handwritingFont: 'caveat' | 'patrick', userName: 'Joanna', kluskaName: 'Kluska', kluskaPhoto?, kluskaOutfit, paperSoundEnabled: false, defaultYear: 2026 }`
+
+---
+
+### 4. KLUCZOWA NOWOŚĆ: INTERAKTYWNA „KSIĘGA ROKU” (`YearBook.tsx`)
+Zbuduj niezwykłe, dotykalne doświadczenie przypominające prawdziwy album pamiątkowy (własny komponent React + CSS 3D `perspective` / `rotateY` + cienie stron — bez niestabilnych zewnętrznych bibliotek flipbooka!):
+
+* **Górna Półka Roczników:** stylizowana drewniana półka z oprawionymi grzbietami tomów (`2025`, `2026`, `2027`...) ze złotymi tłoczeniami i lakową pieczęcią przy zapieczętowanych latach. Kliknięcie otwiera dany tom!
+* **Widok otwartej Księgi:**
+  * **Desktop / Tablet (`md+`):** realistyczna **dwustronicowa rozkładówka** z wgłębieniem i cieniem grzbietu na środku, fakturą kremowego papieru i płynnym efektem przewracania kartki.
+  * **Mobile (`< md`):** pojedyncza strona na pełną wygodną szerokość, z obsługą gestu **swipe w lewo/prawo**.
+  * **Sterowanie:** strzałki `← / →` na klawiaturze, przyciski brzegowe, licznik stron oraz **wystające kolorowe zakładki wstążkowe** (`Okładka`, `Przedmowa`, `Statystyki`, `Ogród`, `Książki`, `Gry`, `Perły`, `Posłowie`) do natychmiastowego skoku!
+  * **Opcjonalny odgłos kartki (`paperSound.ts`):** mały przycisk głośnika (domyślnie wyciszony!). Po włączeniu przy każdym przewróceniu strony gra delikatny szelest papieru zsyntetyzowany przez `Web Audio API` (zero zewnętrznych plików mp3!).
+* **Zawartość stron Księgi Roku (generowana dynamicznie z danych wybranego roku!):**
+  1. **Twarda Okładka:** wybieralny kolor oprawy (karmazyn / szałwia / ciemny aksamit / terakota), złote tłoczenie *„Księga Opowieści Joanny — [Rok]”*, łuk flamenco, ornament kwiatowy i pieczęć Kluski.
+  2. **Strona *Ex Libris*:** *„Ten rocznik należy do Joanny”*, ramka z `SignaturePad` (prawdziwy odręczny podpis palcem/myszką!) i data założenia tomu.
+  3. **Przedmowa (2 strony):** lewa — *„Słowo od Męża”* (edytowalna dedykacja odręcznym pismem + podpis!), prawa — *„Przedmowa Joanny”*.
+  4. **Rozdział I — Rok w liczbach:** estetyczna editorial rozkładówka z dużymi cyframi `Cormorant Garamond`, czasem łącznym (Gry vs Książki), wysokością wieży z książek (porównaną np. do wysokości Kluski!), średnią oceną i wykresem miesięcznym.
+  5. **Rozdział II — Ogród Roku:** osadzona ilustracja SVG kwitnących kwiatów i latarenek wyrosłych z pozycji tego roku.
+  6. **Rozdział III — Księgi Przeczytane (auto-paginacja):** eleganckie strony po 2 pozycje na stronę — okładka, autor, daty, czas, ocena w różach, krótka recenzja, odręczna notatka na marginesie i ulubiony cytat.
+  7. **Rozdział IV — Gry Ukończone (auto-paginacja):** osobny rozdział z platformą, czasem, oceną, recenzją i pieczęcią *Kluska Approved*.
+  8. **Rozdział V — Perły Roku, Cytaty & Pieczęcie:** TOP 3 najwyżej ocenione perełki, rekordy roku (*Najdłuższa przygoda, Najszybszy wieczór, Ulubiony miesiąc*), antologia cytatów oraz zdobyte lakowe pieczęcie osiągnięć.
+  9. **Rozdział VI — Posłowie & Kapsuła Czasu:** edytowalne podsumowanie roku (przemyślenia Joanny, *„Najmilszy wieczór z Kluską”*, *„Czego życzę sobie na kolejny rok?”*), podpis oraz przycisk **„Zapieczętuj ten tom lakową pieczęcią”** (nadaje uroczysty status pamiątkowej księgi!).
+  10. **Tylna Okładka & Eksport:** wybór koloru oprawy, przycisk **`Drukuj / Zapisz jako PDF (Książeczka)`** (dedykowany `@media print` drukuje *wyłącznie* sformatowane strony księgi bez nawigacji!), oraz przycisk **`Pobierz pocztówkę PNG`** (`9:16` Story / `1:1` Kwadrat — natywny `<canvas>` z `try/catch` CORS, zawsze bezpiecznie fallbackujący do okładki botanicznej!).
+
+---
+
+### 5. POZOSTAŁE ZAKŁADKI (SPÓJNE, ROZWINIĘTE)
+1. **Pulpit (`Dashboard`):**
+   * Hero Banner w `ArcoFrame` (*„¡Hola, Joanna!”*), duży **Kącik Kluski**, powiadomienie o czekającej Kopercie od Męża + szybki skrót **`Otwórz moją Księgę Roku`**.
+   * Bento Grid (5 kart KPI z `AzulejoCorner`): łączny czas (Gry vs Książki), ukończone tytuły, przeczytane strony + wysokość wieży książek, średnia ocena + *Certyfikaty Kluski*, aktualna passa.
+   * Rozkwitające paski celów rocznych (edytowalne), karty **`Aktualnie przeżywam`** (`Włącz timer`, `+30 min`, `+1 godz.`, `Zaloguj sesję`, `Ukończyłam!` -> płatki róż!), losowy **Cytat dnia** oraz 4 ostatnie perły.
+2. **Katalog:**
+   * 3 widoki: **Biblioteczka** (łukowe okładki na półkach), **Dziennik** (sortowalna tabela), **Serie / Sagi**.
+   * Filtry (kategoria, status, gatunek, platforma, źródło, towarzysz, nastroje, *Certyfikat Kluski*, *Perły Roku*, *Do powrotu*, ocena, wyszukiwanie również w cytatach i notatkach).
+   * **Panel szczegółów (Slide-over Drawer):** okładka, statystyki, pół-róże + podoceny, recenzja (osłona *Spoiler*), odręczny komentarz, cytat, galeria do 3 wspomnień, historia sesji, **`Duplikuj (ponowne przeżycie)`**, edycja, usuwanie.
+3. **Ogród Roku (`BloomingGarden.tsx`):**
+   * Interaktywne andaluzyjskie patio w SVG: każda ukończona książka wyrasta jako kwiat zależny od gatunku i oceny (ze złotą poświatą dla *Perły Roku*), a każda ukończona gra to ciepła latarenka ogrodowa. Kliknięcie otwiera podgląd tytułu.
+   * **Gablota 10 Pieczęci Lakowych (Osiągnięcia):** m.in. *Pierwsza Róża*, *Z Kluską u boku*, *Gorące Flamenco (5/5)*, *Nocna Czytelniczka*, *Sto Godzin Opowieści*, *Podróż po Gatunkach*, *Kolekcjonerka Cytatów*, *Oliwkowy Spokój*, *Siedem Dni Passy*, *Królestwo Marzeń*.
+4. **Kalendarz & Sesje:** roczna Heatmapa Aktywności (12 miesięcy od kremu do bordo z tooltipami), Oś czasu miesięcy z miniaturkami okładek i sumą godzin oraz formularz dodawania sesji na dowolną datę.
+5. **Statystyki:** wykresy **Recharts** (słupkowy skumulowany czas/miesiąc Gry vs Książki, donuty gatunków/platform/źródeł/ocen, słupkowy poziomy nastrojów i miejsc), rekordy *Naj w roku*, prędkość czytania (str./godz.) + przycisk otwierający generator pocztówki PNG z Księgi Roku.
+6. **Lista Marzeń (Wishlist):** priorytety (*Koniecznie wkrótce / Kiedyś / Pomysł na prezent*), filtry po czasie i gatunku, link zewnętrzny i **`Zacznij teraz!`**.
+7. **Koperta & Polecajki:**
+   * **Złota Koperta od Męża:** wizualna koperta z pieczęcią lakową, dedykacją odręczną i opcjonalnym podpisem `SignaturePad`. Pełne zarządzanie: `+ Wrzuć propozycję`, edytuj, usuń, *Dodaj do Listy marzeń*, *Zacznij od razu*, *Może później* oraz **eksport/import pojedynczej kartki JSON** do wysłania mailem/Messengerem.
+   * **Ruletka Losu Kluski:** animowane losowanie z Listy marzeń wg typu, czasu i nastroju.
+   * **Doradca AI (`@google/genai` z niezawodnym fallbackiem):** generuje 3 trafione rekomendacje po polsku na bazie ocen i tagów Joanny; bez klucza API lub przy błędzie sieci płynnie uruchamia **lokalny silnik** (baza 20+ klimatycznych książek i gier spoza katalogu).
+8. **Ustawienia & Kopia:** personalizacja imion, zdjęcia/stroju Kluski, czcionki odręcznej (`Caveat` / `Patrick Hand`), motywu, dźwięku kartek, celów rocznych; licznik zajętości `localStorage` (KB/%) + optymalizacja miniatur; **Eksport/Import JSON** (*Zastąp* lub *Scal*), **Eksport CSV** (UTF-8 BOM pod polski Excel); `Wyczyść dane przykładowe` / `Przywróć przykładowe`.
+
+---
+
+### 6. FORMULARZ, OKŁADKI (`covers.ts`) I DANE STARTOWE (`seedData.ts`)
+* Modal formularza (5 zakładek): **Podstawowe**, **Czas & Postęp**, **Okładka & Zdjęcia**, **Recenzja & Notatki**, **Szczegóły & Tagi**.
+* Automatyczne wyszukiwanie okładek: **OpenLibrary Search API** + fallback **Google Books API** (dla książek/e-booków/audiobooków) oraz **Wikipedia REST / MediaWiki API `origin=*`** (dla gier/DLC, sprawdza `en` i `pl`). Plus: własny URL, wgrywanie pliku (kompresja `<canvas>` do `360px` JPEG `0.68`) oraz **Generator Botanicznej Okładki** (wybór koloru, łuku i kwiatu SVG — działa też jako `onError` fallback).
+* **Dyktowanie głosowe (`pl-PL`):** mikrofon przy recenzji, notatkach, przedmowie i posłowiu (Web Speech API, pokazywany gdy przeglądarka go wspiera).
+* **Dane startowe (równo 12 klimatycznych wpisów):**
+  * **10 wpisów na rok `2026`:** 3 ukończone książki (z cytatami, notatkami, pół-różami i sesjami), 3 ukończone gry (np. cozy game, RPG, narracyjna przygodówka), 1 książka w trakcie, 1 gra w trakcie, 2 pozycje na Liście marzeń.
+  * **2 ukończone wpisy na rok `2025`** (1 książka, 1 gra) — by Półka Roczników w Księdze Roku od razu miała 2 piękne tomy (`2025` i `2026`)!
+  * Plus **ciepła przykładowa Przedmowa i Posłowie**, **2 urocze propozycje w Kopercie od Męża** i **seria sesji z ostatnich tygodni** (ożywiająca Heatmapę i statystyki).
+* **PWA (`index.html`):** `theme-color: #7A1E2C`, opis, polski tytuł i favicon SVG z różą.

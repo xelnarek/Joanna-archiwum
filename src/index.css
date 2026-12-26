@@ -1,0 +1,391 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="velvet"], [data-theme="velvet"] *));
+
+:root,
+[data-theme="seville"] {
+  --bg-canvas: #FAF4EC;
+  --bg-surface: #FFFDFA;
+  --bg-linen: #F0E5D6;
+  --bg-paper: #FEFAF4;
+  --bg-paper-alt: #F4EBDE;
+  --border-line: #E0CEBA;
+  --border-strong: #C9B096;
+  --accent: #841C31;
+  --accent-hover: #631323;
+  --accent-soft: #F6E3E7;
+  --accent-text: #FFFBF7;
+  --terracotta: #B8533B;
+  --sage: #3D5B47;
+  --gold: #A67B35;
+  --gold-soft: #F6ECDA;
+  --text-main: #231918;
+  --text-muted: #5E4C47;
+  --text-subtle: #7D6A64;
+  --wood-dark: #422B21;
+  --wood-mid: #654232;
+  --wood-light: #875F48;
+  --shadow-soft: 0 10px 30px -14px rgba(68, 30, 26, 0.16), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --shadow-card-hover: 0 16px 36px -14px rgba(68, 30, 26, 0.22);
+  --shadow-book: 0 26px 64px -18px rgba(38, 20, 18, 0.36);
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(166, 123, 53, 0.08), transparent 70%);
+  --grain-opacity: 0.028;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+}
+
+[data-theme="olive"] {
+  --bg-canvas: #F3F6EF;
+  --bg-surface: #FCFDFB;
+  --bg-linen: #E5ECE0;
+  --bg-paper: #F9FBF7;
+  --bg-paper-alt: #EDF2E8;
+  --border-line: #CFDAC9;
+  --border-strong: #B2C2AA;
+  --accent: #2F4F3B;
+  --accent-hover: #21392A;
+  --accent-soft: #DCE8DE;
+  --accent-text: #FAFDF9;
+  --terracotta: #B85B3E;
+  --sage: #44664F;
+  --gold: #9A7535;
+  --gold-soft: #F2EBD9;
+  --text-main: #1C251D;
+  --text-muted: #4D5B4E;
+  --text-subtle: #6E7E6F;
+  --wood-dark: #3D3227;
+  --wood-mid: #5C4C3C;
+  --wood-light: #7E6B55;
+  --shadow-soft: 0 10px 30px -14px rgba(29, 46, 33, 0.14), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
+  --shadow-card-hover: 0 16px 36px -14px rgba(29, 46, 33, 0.2);
+  --shadow-book: 0 26px 64px -18px rgba(25, 38, 28, 0.3);
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(68, 102, 79, 0.08), transparent 70%);
+  --grain-opacity: 0.024;
+}
+
+[data-theme="velvet"] {
+  --bg-canvas: #140F12;
+  --bg-surface: #20171B;
+  --bg-linen: #291D22;
+  --bg-paper: #241A1E;
+  --bg-paper-alt: #1B1316;
+  --border-line: #3C2A30;
+  --border-strong: #563C44;
+  --accent: #D14D64;
+  --accent-hover: #E06379;
+  --accent-soft: #3E1E26;
+  --accent-text: #FFF8F5;
+  --terracotta: #D87D5E;
+  --sage: #86AD7F;
+  --gold: #DFB27A;
+  --gold-soft: #35281E;
+  --text-main: #F7EFE8;
+  --text-muted: #C6B3AD;
+  --text-subtle: #A18C86;
+  --wood-dark: #1B120F;
+  --wood-mid: #31201B;
+  --wood-light: #4A322A;
+  --shadow-soft: 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 240, 230, 0.04) inset;
+  --shadow-card-hover: 0 18px 40px -14px rgba(0, 0, 0, 0.72);
+  --shadow-book: 0 30px 70px -16px rgba(0, 0, 0, 0.78);
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(209, 77, 100, 0.11), transparent 70%);
+  --grain-opacity: 0.032;
+}
+
+[data-handwriting="caveat"] {
+  --font-hand: 'Caveat', cursive;
+}
+
+[data-handwriting="patrick"] {
+  --font-hand: 'Patrick Hand', cursive;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image: var(--canvas-glow);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  [data-theme="velvet"] body {
+    letter-spacing: 0.008em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+}
+
+.font-serif-display.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.font-handwriting {
+  font-family: var(--font-hand);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial card surface */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.surface-linen {
+  background-color: var(--bg-linen);
+  border: 1px solid var(--border-line);
+}
+
+/* Subtle paper texture for YearBook */
+.book-paper {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(197, 155, 95, 0.06), transparent 48%),
+    linear-gradient(180deg, var(--bg-paper) 0%, var(--bg-paper-alt) 100%);
+}
+
+.book-gutter-left {
+  background: linear-gradient(90deg, transparent 78%, rgba(43, 33, 32, 0.09) 96%, rgba(43, 33, 32, 0.16) 100%);
+}
+
+.book-gutter-right {
+  background: linear-gradient(270deg, transparent 78%, rgba(43, 33, 32, 0.09) 96%, rgba(43, 33, 32, 0.16) 100%);
+}
+
+/* Flipbook page transition animations */
+.flip-perspective {
+  perspective: 2200px;
+}
+
+@keyframes pageTurnNext {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(-14deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes pageTurnPrev {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(14deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.animate-page-next {
+  transform-origin: left center;
+  animation: pageTurnNext 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-page-prev {
+  transform-origin: right center;
+  animation: pageTurnPrev 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Rose petals celebration animation */
+@keyframes petalFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.8);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 40px), 106vh, 0) rotate(var(--spin, 420deg)) scale(1.05);
+  }
+}
+
+.animate-petal {
+  animation: petalFall var(--duration, 3.2s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+}
+
+/* Subtle swaying for garden flowers */
+@keyframes gentleSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes lanternGlow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.garden-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: gentleSway 5.6s ease-in-out infinite;
+}
+
+.lantern-glow {
+  animation: lanternGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes gardenDrift {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(42px, 410px, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fireflyFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.98; }
+}
+
+.garden-particle {
+  animation: gardenDrift var(--p-dur, 11s) linear var(--p-delay, 0s) infinite;
+}
+
+.garden-firefly {
+  animation: fireflyFloat var(--p-dur, 4.6s) ease-in-out var(--p-delay, 0s) infinite;
+}
+
+.garden-star {
+  animation: starTwinkle var(--p-dur, 3.8s) ease-in-out var(--p-delay, 0s) infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-next,
+  .animate-page-prev,
+  .animate-petal,
+  .garden-sway,
+  .lantern-glow,
+  .garden-particle,
+  .garden-firefly,
+  .garden-star {
+    animation: none !important;
+  }
+}
+
+/* Dedicated print layout for YearBook booklet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #2B2120 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-book {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-page {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+    border: 1px solid #E6D5C4 !important;
+    background: #FBF6F0 !important;
+    color: #2B2120 !important;
+    min-height: 252mm;
+    padding: 16mm !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+
+.print-only-book {
+  display: none;
+}
