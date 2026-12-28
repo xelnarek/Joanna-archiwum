@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Maximize2, X } from 'lucide-react';
 import type { CatalogItem, GardenSeason, KluskaOutfit } from '../../types';
 import { isBookCategory, isMovieCategory, isSeriesCategory } from '../../utils/formatters';
 import { getNameAccusative } from '../../utils/formatters';
@@ -836,13 +838,41 @@ export function BloomingGarden({
 }) {
   const [petting, setPetting] = useState(false);
   const [petBurstKey, setPetBurstKey] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const petTimerRef = useRef<number | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
     };
   }, []);
+
+  // Center the panoramic courtyard on narrow mobile screens so both main plants and the fountain frame cleanly
+  useEffect(() => {
+    if (compact) return;
+    const centerEl = (el: HTMLDivElement | null) => {
+      if (el && el.scrollWidth > el.clientWidth + 4) {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
+    };
+    const centerAll = () => {
+      centerEl(expanded ? fullscreenScrollRef.current : scrollContainerRef.current);
+    };
+    centerAll();
+    window.addEventListener('resize', centerAll);
+    return () => window.removeEventListener('resize', centerAll);
+  }, [compact, expanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpanded(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
 
   const handlePetKluska = () => {
     setPetting(true);
@@ -862,20 +892,16 @@ export function BloomingGarden({
   const isKluskaSleeping = nightMode || season === 'winter';
   const kluskaAcc = getNameAccusative(kluskaName);
 
-  return (
-    <div
-      className={`relative w-full overflow-hidden rounded-2xl border transition-colors duration-500 ${
-        compact ? 'aspect-[20/9] max-h-[268px]' : 'aspect-[1200/540] max-h-[540px]'
-      }`}
-      style={{
-        borderColor: 'var(--border-strong)',
-        background: `linear-gradient(180deg, ${p.skyTop} 0%, ${p.skyMid} 52%, ${p.floorDeep} 100%)`,
-        boxShadow: 'var(--shadow-soft)',
-      }}
-    >
+  const renderSvg = (inFullscreen: boolean) => (
       <svg
         viewBox="0 0 1200 540"
-        className="block h-full w-full"
+        className={
+          inFullscreen
+            ? 'block h-full min-w-[710px] max-w-none shrink-0 sm:min-w-0 sm:w-full'
+            : compact
+              ? 'block h-full w-full'
+              : 'block h-full min-w-[573px] max-w-none shrink-0 sm:min-w-0 sm:w-full'
+        }
         preserveAspectRatio="xMidYMid meet"
         shapeRendering="geometricPrecision"
         role="img"
@@ -1468,6 +1494,87 @@ export function BloomingGarden({
           </text>
         )}
       </svg>
-    </div>
+  );
+
+  return (
+    <>
+      <div
+        className={`relative w-full overflow-hidden rounded-2xl border transition-colors duration-500 ${
+          compact ? 'aspect-[20/9] max-h-[268px]' : 'h-[258px] sm:h-auto sm:aspect-[1200/540] lg:max-h-[64dvh]'
+        }`}
+        style={{
+          borderColor: 'var(--border-strong)',
+          background: `linear-gradient(180deg, ${p.skyTop} 0%, ${p.skyMid} 52%, ${p.floorDeep} 100%)`,
+          boxShadow: 'var(--shadow-soft)',
+        }}
+      >
+        <div
+          ref={scrollContainerRef}
+          className={`flex h-full w-full items-center ${compact ? 'overflow-hidden' : 'overflow-x-auto overscroll-x-contain sm:overflow-hidden'}`}
+        >
+          {!expanded && renderSvg(false)}
+        </div>
+
+        {!compact && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label="Powiększ ogród na pełny ekran"
+            title="Pełny ekran"
+            className="absolute right-2.5 bottom-2.5 inline-flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-xs transition-opacity hover:opacity-100"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--bg-surface) 84%, transparent)',
+              borderColor: 'var(--border-line)',
+              color: 'var(--text-main)',
+              opacity: 0.9,
+            }}
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {expanded &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex flex-col justify-center bg-black/88 p-3 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Powiększony widok ogrodu"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setExpanded(false);
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              aria-label="Zamknij pełny ekran"
+              className="absolute top-3 right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-lg sm:top-5 sm:right-5"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-line)',
+                color: 'var(--text-main)',
+              }}
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div
+              ref={fullscreenScrollRef}
+              className="mx-auto flex h-[min(58dvh,320px)] w-full max-w-[1680px] overflow-x-auto overflow-y-hidden rounded-2xl border shadow-2xl sm:h-auto sm:aspect-[1200/540] sm:max-h-[82dvh] sm:overflow-hidden"
+              style={{
+                borderColor: 'var(--border-strong)',
+                background: `linear-gradient(180deg, ${p.skyTop} 0%, ${p.skyMid} 52%, ${p.floorDeep} 100%)`,
+              }}
+            >
+              {renderSvg(true)}
+            </div>
+            <p className="mt-3 text-center text-xs text-white/80 sm:hidden">
+              Przesuwaj palcem w bok, aby zobaczyć cały ogród
+            </p>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

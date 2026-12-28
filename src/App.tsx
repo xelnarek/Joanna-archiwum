@@ -771,7 +771,11 @@ export default function App() {
         </header>
 
         {/* Active View Content */}
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-6 lg:px-10 lg:pb-12">
+        <main
+          className={`mx-auto w-full flex-1 px-4 pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pt-6 lg:pb-12 ${
+            view === 'garden' ? 'max-w-[1480px] sm:px-6 lg:px-8' : 'max-w-[1380px] sm:px-8 lg:px-10'
+          }`}
+        >
           {view === 'dashboard' && (
             <DashboardView
               items={data.items}
