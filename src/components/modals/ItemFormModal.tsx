@@ -233,6 +233,7 @@ export function ItemFormModal({
     const parts: string[] = [];
     if (s.creator) parts.push('twórca');
     if (s.genre) parts.push('gatunek');
+    if (s.platform && !isBookCategory(form.category)) parts.push(s.platform);
     if (s.pages) parts.push(`${s.pages} str.`);
     if (s.hours !== undefined || s.minutes !== undefined) {
       parts.push(`${s.hours ?? 0}h ${s.minutes ?? 0}m`);
@@ -338,7 +339,7 @@ export function ItemFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={isNew ? 'Dodaj nową pozycję' : `Edytuj: ${form.title}`}
@@ -451,10 +452,14 @@ export function ItemFormModal({
                         if (!showSuggestions || suggestions.length === 0) return;
                         if (e.key === 'ArrowDown') {
                           e.preventDefault();
-                          setActiveIdx((prev) => (prev + 1) % suggestions.length);
+                          const next = (activeIdx + 1) % suggestions.length;
+                          setActiveIdx(next);
+                          document.getElementById(`title-opt-${next}`)?.scrollIntoView({ block: 'nearest' });
                         } else if (e.key === 'ArrowUp') {
                           e.preventDefault();
-                          setActiveIdx((prev) => (prev - 1 + suggestions.length) % suggestions.length);
+                          const next = (activeIdx - 1 + suggestions.length) % suggestions.length;
+                          setActiveIdx(next);
+                          document.getElementById(`title-opt-${next}`)?.scrollIntoView({ block: 'nearest' });
                         } else if (e.key === 'Enter' && activeIdx >= 0 && suggestions[activeIdx]) {
                           e.preventDefault();
                           void applySuggestion(suggestions[activeIdx]);
@@ -515,6 +520,7 @@ export function ItemFormModal({
                             s.creator || null,
                             s.releaseYear ? String(s.releaseYear) : null,
                             s.genre || null,
+                            s.platform && !isBookCategory(form.category) ? s.platform : null,
                             s.pages ? `${s.pages} str.` : null,
                             s.hours !== undefined || s.minutes !== undefined
                               ? `${s.hours ?? 0}h ${s.minutes ?? 0}m`
@@ -523,14 +529,13 @@ export function ItemFormModal({
                           return (
                             <button
                               key={s.id}
+                              id={`title-opt-${idx}`}
                               type="button"
                               role="option"
                               aria-selected={isActive}
                               onMouseEnter={() => setActiveIdx(idx)}
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                void applySuggestion(s);
-                              }}
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => void applySuggestion(s)}
                               className="flex w-full items-center gap-3 border-b px-3 py-2.5 text-left transition-colors last:border-b-0"
                               style={{
                                 borderColor: 'var(--border-line)',
@@ -591,6 +596,9 @@ export function ItemFormModal({
                     onChange={(e) => {
                       const cat = e.target.value as Category;
                       update('category', cat);
+                      setSuggestions([]);
+                      setAutofillNote('');
+                      if (form.title.trim().length >= 2) setTitleTouched(true);
                       if (cat === 'game' || cat === 'dlc') update('platform', 'Nintendo Switch');
                       else if (cat === 'movie') update('platform', 'Kino / Streaming');
                       else if (cat === 'series') update('platform', 'Netflix / Streaming');
