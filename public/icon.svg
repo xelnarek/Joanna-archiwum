@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#841C31" />
+  <path
+    d="M112 384V224a144 144 0 0 1 288 0v160"
+    fill="none"
+    stroke="#E8C78E"
+    stroke-width="14"
+    stroke-opacity="0.86"
+  />
+  <path
+    d="M136 376V228a120 120 0 0 1 240 0v148"
+    fill="none"
+    stroke="#E8C78E"
+    stroke-width="4"
+    stroke-opacity="0.38"
+  />
+  <g transform="translate(256 238)">
+    <path
+      d="M-76 -16c0-56 76-98 76-98s76 42 76 98c0 48-34 80-76 80s-76-32-76-80z"
+      fill="#F5D7D4"
+      fill-opacity="0.96"
+    />
+    <path
+      d="M-50 -8c0-40 50-66 50-66s50 26 50 66c0 32-24 56-50 56s-50-24-50-56z"
+      fill="#C44257"
+    />
+    <path
+      d="M-24 -6c0-18 24-30 24-30s24 12 24 30c0 16-11 26-24 26s-24-10-24-26z"
+      fill="#841C31"
+    />
+    <circle cx="0" cy="-12" r="14" fill="#E8C78E" />
+    <path d="M0 64v88" stroke="#A7BE9E" stroke-width="18" stroke-linecap="round" />
+    <path
+      d="M0 104c-40-16-74 8-74 8s24 34 74 0zM0 104c40-16 74 8 74 8s-24 34-74 0z"
+      fill="#A7BE9E"
+    />
+  </g>
+</svg>

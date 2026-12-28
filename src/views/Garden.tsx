@@ -1,6 +1,7 @@
 import { Flower2, Leaf, Moon, Snowflake, Sun } from 'lucide-react';
-import type { CatalogItem, GardenSeason, YearFilter } from '../types';
+import type { CatalogItem, GardenSeason, KluskaOutfit, YearFilter } from '../types';
 import { computeAchievements, filterItemsByYear } from '../utils/analytics';
+import { getNameAccusative } from '../utils/formatters';
 import {
   formatBooksCount,
   formatGamesCount,
@@ -27,6 +28,8 @@ export function GardenView({
   defaultYear,
   season,
   nightMode,
+  kluskaName = 'Kluska',
+  kluskaOutfit = 'flamenco',
   onChangeSeason,
   onToggleNightMode,
   onOpenItem,
@@ -36,6 +39,8 @@ export function GardenView({
   defaultYear: number;
   season: GardenSeason;
   nightMode: boolean;
+  kluskaName?: string;
+  kluskaOutfit?: KluskaOutfit;
   onChangeSeason: (season: GardenSeason) => void;
   onToggleNightMode: () => void;
   onOpenItem: (item: CatalogItem) => void;
@@ -72,9 +77,9 @@ export function GardenView({
         </div>
 
         {/* Season & Day/Night Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div
-            className="inline-flex overflow-hidden rounded-xl border p-0.5"
+            className="inline-flex max-w-full overflow-x-auto rounded-xl border p-0.5"
             style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-surface)' }}
             role="group"
             aria-label="Pora roku w ogrodzie"
@@ -86,13 +91,13 @@ export function GardenView({
                   key={id}
                   type="button"
                   onClick={() => onChangeSeason(id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:min-h-0 sm:gap-1.5"
                   style={{
                     backgroundColor: active ? 'var(--accent)' : 'transparent',
                     color: active ? 'var(--accent-text)' : 'var(--text-muted)',
                   }}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{label}</span>
                 </button>
               );
@@ -102,7 +107,7 @@ export function GardenView({
           <button
             type="button"
             onClick={onToggleNightMode}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:min-h-0"
             style={{
               borderColor: nightMode ? 'var(--gold)' : 'var(--border-line)',
               backgroundColor: nightMode ? 'var(--gold-soft)' : 'var(--bg-surface)',
@@ -121,6 +126,8 @@ export function GardenView({
         onSelectItem={onOpenItem}
         season={season}
         nightMode={nightMode}
+        kluskaName={kluskaName}
+        kluskaOutfit={kluskaOutfit}
       />
 
       <div
@@ -142,6 +149,10 @@ export function GardenView({
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#D95E2E' }} />
           Gwiazda andaluzyjska — gry
+        </span>
+        <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: 'var(--text-main)' }}>
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#D49E62' }} />
+          Stuknij {getNameAccusative(kluskaName)}, żeby ją pogłaskać
         </span>
       </div>
 

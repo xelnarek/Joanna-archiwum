@@ -39,6 +39,8 @@ import { formatDaysCount, formatEpisodesCount, generateId, isSeriesCategory, tod
 import { decodeSyncPayload, mergeAppData } from './utils/shareLink';
 import { exportJsonDownload, loadAppData, saveAppData } from './utils/storage';
 import { FloatingTimerWidget } from './components/common/FloatingTimerWidget';
+import { OfflineIndicator } from './components/common/OfflineIndicator';
+import { PWAInstallButton } from './components/common/PWAInstallButton';
 import { RosePetals } from './components/common/RosePetals';
 import { ToastBanner, type ToastMessage } from './components/common/Toast';
 import { ExLibrisLogo } from './components/illustrations/FlamencoArt';
@@ -525,7 +527,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative z-10 flex min-h-screen">
+    <div className="relative z-10 flex min-h-dvh">
       {/* Desktop Sidebar (272px, sticky h-screen) */}
       <aside
         className="no-print sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col justify-between overflow-y-auto border-r px-4 py-5 lg:flex"
@@ -678,17 +680,18 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Topbar */}
         <header
-          className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 backdrop-blur-md sm:px-8"
+          className="no-print sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-3.5 py-2.5 backdrop-blur-md sm:gap-3 sm:px-8 sm:py-3"
           style={{
-            backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 86%, transparent)',
+            backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 88%, transparent)',
             borderColor: 'var(--border-line)',
+            paddingTop: 'max(0.625rem, env(safe-area-inset-top))',
           }}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setView('dashboard')}
-              className="lg:hidden shrink-0"
+              className="lg:hidden shrink-0 active:scale-95 transition-transform"
               aria-label="Wróć na Pulpit"
             >
               <ExLibrisLogo className="h-8 w-8" />
@@ -705,8 +708,8 @@ export default function App() {
                   setGlobalSearch(e.target.value);
                   if (e.target.value.trim() && view !== 'catalog') setView('catalog');
                 }}
-                placeholder="Szukaj tytułu, autora, cytatu… (Ctrl+K)"
-                className="w-full rounded-xl border py-2 pl-9 pr-3 text-xs sm:text-sm"
+                placeholder="Szukaj…"
+                className="min-h-[38px] w-full rounded-xl border py-2 pl-9 pr-3 text-sm sm:min-h-0"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-line)',
@@ -716,12 +719,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <PWAInstallButton variant="compact" />
+
             <button
               type="button"
               onClick={() => setView('proposals')}
               aria-label={`Koperta od męża (${pendingProposalsCount} nowych)`}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors hover:opacity-85"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors hover:opacity-85 sm:h-9 sm:w-9"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: pendingProposalsCount > 0 ? 'var(--gold)' : 'var(--border-line)',
@@ -731,7 +736,7 @@ export default function App() {
               <Mail className="h-4 w-4" />
               {pendingProposalsCount > 0 && (
                 <span
-                  className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full"
+                  className="absolute top-2 right-2 h-2 w-2 rounded-full sm:top-1.5 sm:right-1.5"
                   style={{ backgroundColor: 'var(--accent)' }}
                 />
               )}
@@ -741,7 +746,7 @@ export default function App() {
               type="button"
               onClick={cycleTheme}
               aria-label={`Zmień motyw (obecny: ${THEME_LABELS[data.settings.theme]})`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium whitespace-nowrap transition-colors hover:opacity-85"
+              className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors hover:opacity-85 sm:h-9 sm:w-auto sm:px-3"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-line)',
@@ -755,7 +760,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => openNewForm('completed')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-90"
+              aria-label="Dodaj nową pozycję"
+              className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-90 sm:h-9 sm:w-auto sm:px-3.5"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
             >
               <Plus className="h-4 w-4" />
@@ -765,7 +771,7 @@ export default function App() {
         </header>
 
         {/* Active View Content */}
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-6 pb-24 sm:px-8 lg:px-10 lg:pb-12">
+        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-6 lg:px-10 lg:pb-12">
           {view === 'dashboard' && (
             <DashboardView
               items={data.items}
@@ -828,6 +834,8 @@ export default function App() {
               defaultYear={data.settings.defaultYear}
               season={data.settings.gardenSeason ?? 'spring'}
               nightMode={Boolean(data.settings.gardenNightMode)}
+              kluskaName={data.settings.kluskaName}
+              kluskaOutfit={data.settings.kluskaOutfit}
               onChangeSeason={(gardenSeason) => handleUpdateSettings({ gardenSeason })}
               onToggleNightMode={() => handleUpdateSettings({ gardenNightMode: !data.settings.gardenNightMode })}
               onOpenItem={(item) => setDetailItemId(item.id)}
@@ -925,10 +933,11 @@ export default function App() {
       {/* Mobile Bottom Navigation (5 items) */}
       <nav
         aria-label="Nawigacja mobilna"
-        className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t px-1 py-1.5 backdrop-blur-md lg:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t px-1 pt-1.5 backdrop-blur-md lg:hidden"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-surface) 94%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--bg-surface) 95%, transparent)',
           borderColor: 'var(--border-line)',
+          paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))',
         }}
       >
         {([
@@ -947,10 +956,10 @@ export default function App() {
                 setView(item.id);
                 setMoreMenuOpen(false);
               }}
-              className="flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
+              className="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors"
               style={{ color: active ? 'var(--accent)' : 'var(--text-muted)' }}
             >
-              <Icon className="h-4.5 w-4.5" />
+              <Icon className="h-5 w-5" />
               <span>{item.label}</span>
             </button>
           );
@@ -958,34 +967,98 @@ export default function App() {
         <button
           type="button"
           onClick={() => setMoreMenuOpen(true)}
-          className="flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
+          className="relative flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors"
           style={{ color: ['calendar', 'stats', 'wishlist', 'proposals', 'settings'].includes(view) ? 'var(--accent)' : 'var(--text-muted)' }}
         >
-          <Menu className="h-4.5 w-4.5" />
+          <Menu className="h-5 w-5" />
           <span>Więcej</span>
+          {pendingProposalsCount > 0 && (
+            <span
+              className="absolute top-2 right-[28%] h-2 w-2 rounded-full"
+              style={{ backgroundColor: 'var(--gold)' }}
+              aria-hidden="true"
+            />
+          )}
         </button>
       </nav>
 
       {/* Mobile "Więcej" Drawer */}
       {moreMenuOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-end bg-black/45 lg:hidden"
+          className="no-print fixed inset-0 z-50 flex items-end bg-black/45 backdrop-blur-[2px] lg:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMoreMenuOpen(false);
           }}
         >
           <div
-            className="w-full rounded-t-3xl border-t p-5 space-y-3"
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-line)' }}
+            className="max-h-[88dvh] w-full space-y-4 overflow-y-auto rounded-t-3xl border-t px-5 pt-3 shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-line)',
+              paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))',
+            }}
           >
+            <div className="mx-auto h-1 w-10 rounded-full opacity-35" style={{ backgroundColor: 'var(--text-muted)' }} aria-hidden="true" />
             <div className="flex items-center justify-between">
               <span className="font-serif-display text-2xl font-semibold" style={{ color: 'var(--text-main)' }}>
                 Więcej zakładek
               </span>
-              <button type="button" onClick={() => setMoreMenuOpen(false)} aria-label="Zamknij menu">
+              <button
+                type="button"
+                onClick={() => setMoreMenuOpen(false)}
+                aria-label="Zamknij menu"
+                className="flex h-10 w-10 items-center justify-center rounded-xl"
+                style={{ color: 'var(--text-muted)' }}
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            {/* Compact Year Selector for Mobile */}
+            <div className="space-y-1.5 rounded-2xl border p-1.5" style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-linen)' }}>
+              <p className="px-2 pt-0.5 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                Rocznik
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {data.availableYears.map((yr) => (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => setYearFilter(yr)}
+                    className="min-h-[38px] flex-1 rounded-xl px-2.5 text-xs font-semibold tabular-nums transition-colors"
+                    style={{
+                      backgroundColor: yearFilter === yr ? 'var(--bg-surface)' : 'transparent',
+                      color: yearFilter === yr ? 'var(--accent)' : 'var(--text-muted)',
+                      boxShadow: yearFilter === yr ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                    }}
+                  >
+                    {yr}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setYearFilter('all')}
+                  className="min-h-[38px] flex-1 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap transition-colors"
+                  style={{
+                    backgroundColor: yearFilter === 'all' ? 'var(--bg-surface)' : 'transparent',
+                    color: yearFilter === 'all' ? 'var(--accent)' : 'var(--text-muted)',
+                    boxShadow: yearFilter === 'all' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                  }}
+                >
+                  Wszystkie
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddYear}
+                  aria-label="Dodaj nowy rok"
+                  className="min-h-[38px] rounded-xl px-3 text-sm font-semibold"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-1.5">
               {navItems.slice(4).map((nav) => {
                 const Icon = nav.icon;
@@ -997,7 +1070,7 @@ export default function App() {
                       setView(nav.id);
                       setMoreMenuOpen(false);
                     }}
-                    className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
+                    className="flex min-h-[46px] items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium"
                     style={{
                       borderColor: 'var(--border-line)',
                       backgroundColor: view === nav.id ? 'var(--accent-soft)' : 'var(--bg-canvas)',
@@ -1008,11 +1081,13 @@ export default function App() {
                       <Icon className="h-4 w-4" />
                       <span>{nav.label}</span>
                     </span>
-                    {nav.badge !== undefined && <span className="tabular-nums text-xs">{nav.badge}</span>}
+                    {nav.badge !== undefined && <span className="tabular-nums text-xs font-semibold">{nav.badge}</span>}
                   </button>
                 );
               })}
             </div>
+
+            <PWAInstallButton variant="drawer" />
           </div>
         </div>
       )}
@@ -1137,8 +1212,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Falling Rose Petals & Toast */}
+      {/* Falling Rose Petals, Offline Indicator & Toast */}
       <RosePetals active={petalsActive} />
+      <OfflineIndicator />
       <ToastBanner toast={toast} onClose={() => setToast(null)} />
     </div>
   );

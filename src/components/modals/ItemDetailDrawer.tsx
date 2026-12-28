@@ -123,8 +123,13 @@ export function ItemDetailDrawer({
       }}
     >
       <div
-        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l p-6 shadow-2xl sm:p-8"
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-line)' }}
+        className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l p-5 shadow-2xl sm:p-8"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-line)',
+          paddingTop: 'max(1.25rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+        }}
       >
         <div className="mb-5 flex items-center justify-between gap-3">
           <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>

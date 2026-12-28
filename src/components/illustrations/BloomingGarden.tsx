@@ -1,6 +1,7 @@
-import React from 'react';
-import type { CatalogItem, GardenSeason } from '../../types';
+import React, { useEffect, useRef, useState } from 'react';
+import type { CatalogItem, GardenSeason, KluskaOutfit } from '../../types';
 import { isBookCategory, isMovieCategory, isSeriesCategory } from '../../utils/formatters';
+import { getNameAccusative } from '../../utils/formatters';
 
 type PlantKind = 'rose' | 'peony' | 'lavender' | 'sunflower' | 'tulip' | 'citrus';
 type PotStyle = 'terracotta' | 'azulejo' | 'clay' | 'urn';
@@ -745,29 +746,126 @@ function ArchVineGarland({ cx, p, season }: { cx: number; p: SeasonPalette; seas
   );
 }
 
+function KluskaOutfitAccent({ outfit, sleeping }: { outfit: KluskaOutfit; sleeping: boolean }) {
+  if (outfit === 'reading' && !sleeping) {
+    return (
+      <g fill="none" stroke="#6E4E1F" strokeWidth="1.2">
+        <circle cx="15" cy="-16" r="3.2" />
+        <circle cx="22.5" cy="-16" r="3.2" />
+        <line x1="18.2" y1="-16" x2="19.3" y2="-16" />
+      </g>
+    );
+  }
+  if (outfit === 'gaming') {
+    return (
+      <g>
+        <path d={sleeping ? 'M-6 -14 Q 0 -22 8 -14' : 'M11 -22 Q 17 -29 22 -22'} fill="none" stroke="#3E323A" strokeWidth="2.1" strokeLinecap="round" />
+        <circle cx={sleeping ? -6 : 11} cy={sleeping ? -14 : -21} r="2.8" fill="#841C31" />
+        <circle cx={sleeping ? 8 : 22} cy={sleeping ? -14 : -21} r="2.8" fill="#841C31" />
+      </g>
+    );
+  }
+  if (outfit === 'cheering') {
+    return (
+      <path
+        d={sleeping ? 'M-1 -6 L 6 -2 L 10 -7 Z' : 'M6 -7 L 16 -2 L 13 -9 Z'}
+        fill="#E0A83E"
+        stroke="#8F5E15"
+        strokeWidth="0.9"
+      />
+    );
+  }
+  if (outfit === 'sleeping') {
+    return (
+      <path
+        d={sleeping ? 'M-3 -5 Q 5 -2 12 -6' : 'M6 -7 Q 13 -4 19 -8'}
+        fill="none"
+        stroke="#841C31"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    );
+  }
+  // Default: flamenco crimson rose behind ear
+  return (
+    <g transform={sleeping ? 'translate(-6 -16)' : 'translate(10 -24)'}>
+      <circle cx="0" cy="0" r="3.5" fill="#A61D36" />
+      <circle cx="-1" cy="-0.8" r="1.7" fill="#E05B73" />
+      <circle cx="2.5" cy="1.8" r="1.4" fill="#3D6E49" />
+    </g>
+  );
+}
+
+function PetHearts({ burstKey, x, y }: { burstKey: number; x: number; y: number }) {
+  if (burstKey === 0) return null;
+  return (
+    <g key={burstKey} transform={`translate(${x} ${y})`} pointerEvents="none" aria-hidden="true">
+      <path
+        d="M0 0 C -5 -5 -10 -1 -10 4 C -10 9 -4 13 0 17 C 4 13 10 9 10 4 C 10 -1 5 -5 0 0 Z"
+        transform="translate(-4 -6) scale(0.72)"
+        fill="#D13B55"
+        className="kluska-heart"
+      />
+      <path
+        d="M0 0 C -5 -5 -10 -1 -10 4 C -10 9 -4 13 0 17 C 4 13 10 9 10 4 C 10 -1 5 -5 0 0 Z"
+        transform="translate(10 0) scale(0.52)"
+        fill="#E8A94E"
+        className="kluska-heart"
+        style={{ '--h-delay': '0.16s' } as React.CSSProperties}
+      />
+    </g>
+  );
+}
+
 export function BloomingGarden({
   items,
   onSelectItem,
   compact = false,
   season = 'spring',
   nightMode = false,
+  kluskaName = 'Kluska',
+  kluskaOutfit = 'flamenco',
 }: {
   items: CatalogItem[];
   onSelectItem?: (item: CatalogItem) => void;
   compact?: boolean;
   season?: GardenSeason;
   nightMode?: boolean;
+  kluskaName?: string;
+  kluskaOutfit?: KluskaOutfit;
 }) {
+  const [petting, setPetting] = useState(false);
+  const [petBurstKey, setPetBurstKey] = useState(0);
+  const petTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
+    };
+  }, []);
+
+  const handlePetKluska = () => {
+    setPetting(true);
+    setPetBurstKey((prev) => prev + 1);
+    if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
+    petTimerRef.current = window.setTimeout(() => {
+      setPetting(false);
+      petTimerRef.current = null;
+    }, 1850);
+  };
+
   const completed = items.filter((i) => i.status === 'completed');
   const books = completed.filter((i) => isBookCategory(i.category));
   const hanging = completed.filter((i) => !isBookCategory(i.category));
   const p = getPalette(season, nightMode);
   const gradSuffix = `${season}_${nightMode ? 'n' : 'd'}`;
+  const isKluskaSleeping = nightMode || season === 'winter';
+  const kluskaAcc = getNameAccusative(kluskaName);
 
   return (
     <div
       className={`relative w-full overflow-hidden rounded-2xl border transition-colors duration-500 ${
-        compact ? 'h-[268px]' : 'h-[410px] sm:h-[500px]'
+        compact ? 'aspect-[20/9] max-h-[268px]' : 'aspect-[1200/540] max-h-[540px]'
       }`}
       style={{
         borderColor: 'var(--border-strong)',
@@ -776,9 +874,9 @@ export function BloomingGarden({
       }}
     >
       <svg
-        viewBox="0 0 1200 500"
-        className="h-full w-full"
-        preserveAspectRatio="xMidYMax meet"
+        viewBox="0 0 1200 540"
+        className="block h-full w-full"
+        preserveAspectRatio="xMidYMid meet"
         shapeRendering="geometricPrecision"
         role="img"
         aria-label="Okazałe andaluzyjskie patio z różnymi gatunkami roślin książek, fontanną i lampionami filmów, seriali oraz gier"
@@ -973,10 +1071,10 @@ export function BloomingGarden({
         </g>
 
         {/* Terracotta floor & stone bed */}
-        <rect x="-400" y="362" width="2000" height="150" fill={`url(#floorGrad_${gradSuffix})`} />
+        <rect x="-400" y="362" width="2000" height="200" fill={`url(#floorGrad_${gradSuffix})`} />
         <path d="M-400 362h2000" stroke={p.floorStroke} strokeWidth="3" />
         {[-220, -40, 140, 320, 500, 680, 860, 1040, 1220, 1400].map((tx) => (
-          <line key={tx} x1={tx} y1="362" x2={tx - 38} y2="500" stroke={p.floorLine} strokeWidth="1.1" opacity="0.45" />
+          <line key={tx} x1={tx} y1="362" x2={tx - 48} y2="548" stroke={p.floorLine} strokeWidth="1.1" opacity="0.45" />
         ))}
         {/* Raised botanical bed with azulejo edge accents */}
         <rect
@@ -994,11 +1092,78 @@ export function BloomingGarden({
           <path key={dx} d={`M${dx} 454l5 5-5 5-5-5z`} fill={p.azulejoAccent} opacity="0.55" />
         ))}
 
-        {/* Small Kluska sleeping cushion accent on left patio edge */}
-        <g transform="translate(106 436)" aria-hidden="true">
+        {/* Kluska cushion on left patio edge (+ sleeping Kluska in evening or winter) */}
+        <g transform="translate(106 436)">
           <ellipse cx="0" cy="8" rx="34" ry="10" fill={nightMode ? '#6A2F3A' : '#B84A52'} stroke="#5E232B" strokeWidth="1.4" />
           <ellipse cx="0" cy="4" rx="26" ry="7" fill={nightMode ? '#8C4350' : '#D97B82'} />
           <path d="M-12 4l4 3m8-3l4 3" stroke="#F8EAE0" strokeWidth="1.1" opacity="0.7" />
+          {isKluskaSleeping && (
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label={`Pogłaszcz śpiącą ${kluskaAcc}`}
+              style={{ cursor: 'pointer', outline: 'none' }}
+              onClick={handlePetKluska}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handlePetKluska();
+                }
+              }}
+            >
+              <title>{`Śpiąca ${kluskaName} — kliknij, żeby ją pogłaskać`}</title>
+              {/* Invisible expanded tap target for easy touch */}
+              <rect x="-34" y="-34" width="68" height="48" fill="transparent" />
+              <g className={petting ? 'kluska-hop' : 'kluska-breathe'} transform="translate(0 3)">
+                {/* Curled fluffy tail */}
+                <path
+                  d="M-19 -6 Q -28 -12 -22 -18 Q -15 -19 -14 -12"
+                  fill="#B67E44"
+                  stroke="#6D4520"
+                  strokeWidth="1.1"
+                  className={petting ? 'kluska-tail-fast' : undefined}
+                />
+                {/* Curled sleeping body */}
+                <ellipse cx="-2" cy="-7" rx="19" ry="10.5" fill="#CF985A" stroke="#7A4F25" strokeWidth="1.2" />
+                <ellipse cx="0" cy="-6" rx="12" ry="6.5" fill="#E3B378" opacity="0.55" />
+                {/* Tucked paw */}
+                <ellipse cx="9" cy="-1" rx="5.5" ry="3.2" fill="#F5E4CC" stroke="#9B6E3E" strokeWidth="0.9" />
+                {/* Resting head */}
+                <g transform="translate(4 -2)">
+                  <ellipse cx="6" cy="-10" rx="10.5" ry="9" fill="#D49E62" stroke="#7A4F25" strokeWidth="1.2" />
+                  {/* Floppy ear */}
+                  <ellipse cx="-2" cy="-7" rx="4.2" ry="7.2" transform="rotate(24 -2 -7)" fill="#9E6833" stroke="#68411D" strokeWidth="1" />
+                  {/* Cream muzzle */}
+                  <ellipse cx="13" cy="-7.5" rx="5" ry="3.8" fill="#F7E8D2" />
+                  {/* Nose */}
+                  <ellipse cx="16.5" cy="-8.5" rx="2.1" ry="1.5" fill="#321F19" />
+                  {/* Eyes (happy arcs when petted, sleepy closed when resting) */}
+                  {petting ? (
+                    <path d="M7 -12 Q 9 -14.5 11 -12 M13 -12 Q 15 -14.5 17 -12" fill="none" stroke="#321F19" strokeWidth="1.35" strokeLinecap="round" />
+                  ) : (
+                    <path d="M7 -11 Q 9.5 -9 12 -11" fill="none" stroke="#321F19" strokeWidth="1.25" strokeLinecap="round" />
+                  )}
+                  <KluskaOutfitAccent outfit={kluskaOutfit} sleeping />
+                </g>
+              </g>
+              {/* Floating zZz when peacefully asleep */}
+              {!petting && (
+                <g
+                  fill={nightMode ? '#FBE9B8' : '#5E4C47'}
+                  fontFamily="Cormorant Garamond, Georgia, serif"
+                  fontStyle="italic"
+                  fontWeight="700"
+                  pointerEvents="none"
+                  aria-hidden="true"
+                >
+                  <text x="16" y="-22" fontSize="13" className="kluska-zzz" style={{ '--z-delay': '0s' } as React.CSSProperties}>z</text>
+                  <text x="24" y="-32" fontSize="16" className="kluska-zzz" style={{ '--z-delay': '1.1s' } as React.CSSProperties}>Z</text>
+                  <text x="33" y="-42" fontSize="12" className="kluska-zzz" style={{ '--z-delay': '2.2s' } as React.CSSProperties}>z</text>
+                </g>
+              )}
+              <PetHearts burstKey={petBurstKey} x={10} y={-28} />
+            </g>
+          )}
         </g>
 
         {/* Hanging garland cable */}
@@ -1146,6 +1311,90 @@ export function BloomingGarden({
             </g>
           );
         })}
+
+        {/* Daytime strolling interactive Kluska along the clear terracotta front path */}
+        {!isKluskaSleeping && (
+          <g transform="translate(0 515)">
+            <g className={`kluska-stroll${petting ? ' kluska-paused' : ''}`}>
+              <g className={`kluska-flip${petting ? ' kluska-paused' : ''}`}>
+                <g
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Pogłaszcz ${kluskaAcc}`}
+                  style={{ cursor: 'pointer', outline: 'none' }}
+                  onClick={handlePetKluska}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handlePetKluska();
+                    }
+                  }}
+                >
+                  <title>{`${kluskaName} spaceruje po ogrodzie — kliknij, żeby ją pogłaskać!`}</title>
+                  {/* Ground shadow */}
+                  <ellipse cx="2" cy="8" rx="21" ry="4.5" fill="#2A1812" opacity="0.22" />
+                  {/* Expanded touch target */}
+                  <rect x="-28" y="-42" width="62" height="54" fill="transparent" />
+                  <g className={petting ? 'kluska-hop' : 'kluska-bob'}>
+                    {/* Wagging fluffy tail */}
+                    <path
+                      d="M-14 -12 Q -25 -22 -22 -27"
+                      fill="none"
+                      stroke="#B87F46"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      className={petting ? 'kluska-tail-fast' : 'kluska-tail'}
+                    />
+                    {/* Back legs */}
+                    <rect x="-12" y="-4" width="5.5" height="11" rx="2.7" fill="#B57D43" stroke="#6E4620" strokeWidth="0.9" />
+                    <rect x="-5" y="-3" width="5.5" height="10" rx="2.7" fill="#CF985A" stroke="#6E4620" strokeWidth="0.9" />
+                    {/* Torso */}
+                    <ellipse cx="1" cy="-9" rx="16" ry="9.5" fill="#D49E62" stroke="#7A4F25" strokeWidth="1.15" />
+                    {/* Cream fluffy chest */}
+                    <ellipse cx="11" cy="-7" rx="7" ry="6.5" fill="#F6E6CF" />
+                    {/* Front legs */}
+                    <rect x="6" y="-4" width="5.5" height="11" rx="2.7" fill="#C99252" stroke="#6E4620" strokeWidth="0.9" />
+                    <rect x="12" y="-3" width="5.5" height="10" rx="2.7" fill="#E0AF74" stroke="#6E4620" strokeWidth="0.9" />
+                    {/* Collar */}
+                    <path d="M8 -13 Q 13 -10 18 -13" fill="none" stroke="#841C31" strokeWidth="2.8" strokeLinecap="round" />
+                    <circle cx="15" cy="-10" r="1.9" fill="#E8B85A" />
+                    {/* Head */}
+                    <g>
+                      <ellipse cx="17" cy="-17" rx="10.5" ry="9.2" fill="#D9A368" stroke="#7A4F25" strokeWidth="1.15" />
+                      {/* Floppy ear */}
+                      <ellipse cx="9" cy="-14" rx="4.2" ry="7.8" transform="rotate(14 9 -14)" fill="#9E6833" stroke="#68411D" strokeWidth="1" />
+                      {/* Cream muzzle */}
+                      <ellipse cx="25" cy="-14.5" rx="5.2" ry="4" fill="#F7E8D2" />
+                      {/* Nose */}
+                      <ellipse cx="29" cy="-15.5" rx="2.2" ry="1.6" fill="#321F19" />
+                      {/* Happy smile when petted or sweet subtle mouth */}
+                      <path
+                        d={petting ? 'M23 -12.5 Q 25.5 -9.5 28 -12.5' : 'M23.5 -12.5 Q 25.5 -11 27.5 -12.5'}
+                        fill="none"
+                        stroke="#5C3828"
+                        strokeWidth="1.1"
+                        strokeLinecap="round"
+                      />
+                      {/* Glossy eye */}
+                      {petting ? (
+                        <path d="M18.5 -18.5 Q 20.5 -21 22.5 -18.5" fill="none" stroke="#2B1B15" strokeWidth="1.5" strokeLinecap="round" />
+                      ) : (
+                        <>
+                          <circle cx="20.5" cy="-18.5" r="2" fill="#2B1B15" />
+                          <circle cx="21.1" cy="-19.1" r="0.7" fill="#FFFFFF" />
+                        </>
+                      )}
+                      {/* Rosy cheek */}
+                      <circle cx="21.5" cy="-14" r="1.8" fill="#E38A92" opacity="0.55" />
+                      <KluskaOutfitAccent outfit={kluskaOutfit} sleeping={false} />
+                    </g>
+                  </g>
+                  <PetHearts burstKey={petBurstKey} x={22} y={-36} />
+                </g>
+              </g>
+            </g>
+          </g>
+        )}
 
         {/* Fireflies (summer & night mode) */}
         {(season === 'summer' || nightMode) && (

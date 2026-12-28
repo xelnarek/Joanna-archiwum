@@ -348,7 +348,7 @@ export function ItemFormModal({
     >
       <form
         onSubmit={handleSubmit}
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-line)' }}
       >
         {/* Header */}

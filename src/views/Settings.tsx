@@ -10,6 +10,7 @@ import {
   recompressDataUrl,
 } from '../utils/storage';
 import { KluskaMascot } from '../components/illustrations/KluskaMascot';
+import { PWAInstallButton } from '../components/common/PWAInstallButton';
 import { getNameGenitive } from '../utils/formatters';
 
 const OUTFITS: Array<{ id: KluskaOutfit; label: string }> = [
@@ -161,6 +162,8 @@ export function SettingsView({
           Ustawienia & Kopia
         </h1>
       </div>
+
+      <PWAInstallButton variant="card" />
 
       {/* Appearance & Names */}
       <section className="surface-card space-y-5 rounded-2xl p-6">

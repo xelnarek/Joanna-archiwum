@@ -224,6 +224,15 @@ export function getNameInstrumental(name: string): string {
   return n;
 }
 
+export function getNameAccusative(name: string): string {
+  const n = name.trim();
+  if (!n) return 'Kluskę';
+  if (/^kluska$/i.test(n)) return 'Kluskę';
+  if (/^joanna$/i.test(n)) return 'Joannę';
+  if (/a$/i.test(n)) return n.slice(0, -1) + 'ę';
+  return n;
+}
+
 export function formatTowerComparison(cm: number, kluskaName = 'Kluska'): string {
   if (cm <= 0) return 'Wieża dopiero czeka na pierwszą książkę.';
   const kluskaGen = getNameGenitive(kluskaName);

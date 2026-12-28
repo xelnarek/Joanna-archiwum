@@ -11,6 +11,7 @@ import {
   formatMoviesCount,
   formatRosesCount,
   formatSeriesCount,
+  getNameAccusative,
 } from './formatters';
 
 test('Polish numeral declension works accurately', () => {
@@ -56,4 +57,8 @@ test('Date span and book tower calculations are exact', () => {
   assert.equal(daysBetweenInclusive('2026-01-01', '2026-01-07'), 7);
   assert.equal(daysBetweenInclusive('2026-02-10', '2026-02-01'), null);
   assert.equal(calculateBookTowerCm(1000), 72);
+  assert.equal(getNameAccusative('Kluska'), 'Kluskę');
+  assert.equal(getNameAccusative('Joanna'), 'Joannę');
+  assert.equal(getNameAccusative('Luna'), 'Lunę');
+  assert.equal(getNameAccusative('Karmel'), 'Karmel');
 });
