@@ -159,6 +159,11 @@ export function isPersonBiographyExtract(extract?: string | null): boolean {
   ) {
     return true;
   }
+  if (
+    /\b(postać\s+fikcyjna|fikcyjna\s+postać|fictional\s+character|bohater\s+literacki)\b/i.test(head)
+  ) {
+    return true;
+  }
   return false;
 }
 
