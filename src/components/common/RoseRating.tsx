@@ -3,7 +3,7 @@ import { formatRatingPl } from '../../utils/formatters';
 
 function RoseGlyph({ filled, size = 18 }: { filled: boolean; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} shapeRendering="geometricPrecision" aria-hidden="true">
       <g transform="translate(12 11)">
         {[0, 72, 144, 216, 288].map((deg) => (
           <ellipse
@@ -14,6 +14,8 @@ function RoseGlyph({ filled, size = 18 }: { filled: boolean; size?: number }) {
             ry="4.5"
             transform={`rotate(${deg})`}
             fill={filled ? 'var(--accent)' : 'var(--border-line)'}
+            stroke={filled ? 'rgba(255,255,255,0.22)' : 'transparent'}
+            strokeWidth="0.45"
           />
         ))}
         <circle cx="0" cy="0" r="2.1" fill={filled ? 'var(--gold)' : 'var(--border-strong)'} />

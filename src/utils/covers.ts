@@ -52,7 +52,7 @@ export async function searchBookCovers(query: string): Promise<CoverSearchCandid
           id: `ol_${doc.cover_i}`,
           title: doc.title || clean,
           creator: Array.isArray(doc.author_name) ? doc.author_name[0] : 'Nieznany autor',
-          coverUrl: `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`,
+          coverUrl: `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`,
           source: 'OpenLibrary',
         });
       }
@@ -77,7 +77,7 @@ export async function searchBookCovers(query: string): Promise<CoverSearchCandid
           id: `gb_${vol.id}`,
           title: info.title || clean,
           creator: Array.isArray(info.authors) ? info.authors[0] : 'Nieznany autor',
-          coverUrl: thumb.replace(/^http:\/\//i, 'https://'),
+          coverUrl: thumb.replace(/^http:\/\//i, 'https://').replace(/zoom=1/i, 'zoom=2'),
           source: 'Google Books',
         });
       }
@@ -108,7 +108,7 @@ async function searchWikipediaCovers(
   try {
     const url = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
       query + suffix
-    )}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=420&format=json&origin=*`;
+    )}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
     const data = await fetchJsonWithTimeout(url);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
     for (const p of pages as any[]) {

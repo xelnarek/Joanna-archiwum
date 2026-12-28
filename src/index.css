@@ -27,8 +27,18 @@
   --shadow-soft: 0 10px 30px -14px rgba(68, 30, 26, 0.16), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
   --shadow-card-hover: 0 16px 36px -14px rgba(68, 30, 26, 0.22);
   --shadow-book: 0 26px 64px -18px rgba(38, 20, 18, 0.36);
-  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(166, 123, 53, 0.08), transparent 70%);
-  --grain-opacity: 0.028;
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(166, 123, 53, 0.1), transparent 72%);
+  --grain-opacity: 0.022;
+  --heat-1: #EACBC8;
+  --heat-2: #D48E92;
+  --heat-3: #AF4856;
+  --heat-4: #841C31;
+  --chart-1: #841C31;
+  --chart-2: #A67B35;
+  --chart-3: #3D5B47;
+  --chart-4: #B8533B;
+  --chart-5: #645084;
+  --chart-6: #2E4E6E;
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-hand: 'Caveat', cursive;
@@ -59,8 +69,18 @@
   --shadow-soft: 0 10px 30px -14px rgba(29, 46, 33, 0.14), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
   --shadow-card-hover: 0 16px 36px -14px rgba(29, 46, 33, 0.2);
   --shadow-book: 0 26px 64px -18px rgba(25, 38, 28, 0.3);
-  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(68, 102, 79, 0.08), transparent 70%);
-  --grain-opacity: 0.024;
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(68, 102, 79, 0.1), transparent 72%);
+  --grain-opacity: 0.02;
+  --heat-1: #CFE0CF;
+  --heat-2: #93BA97;
+  --heat-3: #57875F;
+  --heat-4: #2F4F3B;
+  --chart-1: #2F4F3B;
+  --chart-2: #9A7535;
+  --chart-3: #B85B3E;
+  --chart-4: #4A7A68;
+  --chart-5: #68597D;
+  --chart-6: #395D75;
 }
 
 [data-theme="velvet"] {
@@ -88,8 +108,18 @@
   --shadow-soft: 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 240, 230, 0.04) inset;
   --shadow-card-hover: 0 18px 40px -14px rgba(0, 0, 0, 0.72);
   --shadow-book: 0 30px 70px -16px rgba(0, 0, 0, 0.78);
-  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(209, 77, 100, 0.11), transparent 70%);
-  --grain-opacity: 0.032;
+  --canvas-glow: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(209, 77, 100, 0.13), transparent 72%);
+  --grain-opacity: 0.026;
+  --heat-1: #4A242D;
+  --heat-2: #7A3242;
+  --heat-3: #AD435A;
+  --heat-4: #DE6880;
+  --chart-1: #DF6278;
+  --chart-2: #DFB27A;
+  --chart-3: #7FB285;
+  --chart-4: #DE8565;
+  --chart-5: #A78ED1;
+  --chart-6: #70A2CC;
 }
 
 [data-handwriting="caveat"] {
@@ -141,6 +171,7 @@
 
 .font-serif-display {
   font-family: var(--font-serif);
+  text-wrap: balance;
 }
 
 .font-serif-display.tabular-nums {

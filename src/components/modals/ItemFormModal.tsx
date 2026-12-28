@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ImagePlus, Loader2, Search, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Clapperboard, Gamepad2, ImagePlus, Loader2, Search, Trash2, Tv, X } from 'lucide-react';
 import type {
   ArchStyle,
   CatalogItem,
@@ -11,12 +11,18 @@ import type {
   ProceduralPalette,
   WishlistPriority,
 } from '../../types';
+import {
+  fetchTvMazeSeriesDetails,
+  searchTitleSuggestions,
+  type TitleSuggestion,
+} from '../../utils/autocomplete';
 import { PROCEDURAL_PALETTES, searchCovers, type CoverSearchCandidate } from '../../utils/covers';
 import {
   generateId,
   getCategoryLabel,
   getNameGenitive,
   isBookCategory,
+  isMovieCategory,
   isSeriesCategory,
   todayIso,
 } from '../../utils/formatters';
@@ -111,6 +117,147 @@ export function ItemFormModal({
   const [coverCandidates, setCoverCandidates] = useState<CoverSearchCandidate[]>([]);
   const [coverMsg, setCoverMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Live title autocomplete state
+  const [suggestions, setSuggestions] = useState<TitleSuggestion[]>([]);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [autofillNote, setAutofillNote] = useState('');
+  const [lookupError, setLookupError] = useState(false);
+  const suppressLookupRef = useRef(false);
+  const autocompleteRef = useRef<HTMLDivElement | null>(null);
+
+  const genreSuggestions = useMemo(() => {
+    const base = [
+      'Fantasy',
+      'Dystopia',
+      'Sci-Fi',
+      'Obyczajowa / Dramat',
+      'Kryminał / Thriller',
+      'Romans',
+      'Historyczna / Literatura faktu',
+      'Klasyka',
+      'Komedia / Satyra',
+      'Przygodowa / Akcja',
+      'Cozy / Niezależna',
+      'RPG',
+      'Strategia',
+      'Platformowa',
+    ];
+    const fromItems = allItems.map((i) => i.genre).filter(Boolean);
+    return Array.from(new Set([...fromItems, ...base])).slice(0, 24);
+  }, [allItems]);
+
+  const seriesSuggestions = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of allItems) {
+      if (item.seriesName?.trim()) set.add(item.seriesName.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pl'));
+  }, [allItems]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (autocompleteRef.current && !autocompleteRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  useEffect(() => {
+    if (!titleTouched || tab !== 'basic') return;
+    if (suppressLookupRef.current) {
+      suppressLookupRef.current = false;
+      return;
+    }
+    const query = form.title.trim();
+    if (query.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setIsSuggesting(false);
+      setLookupError(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setIsSuggesting(true);
+      setLookupError(false);
+      try {
+        const results = await searchTitleSuggestions(query, form.category, controller.signal);
+        if (!controller.signal.aborted) {
+          setSuggestions(results);
+          setActiveIdx(results.length > 0 ? 0 : -1);
+          setShowSuggestions(true);
+        }
+      } catch (err) {
+        if ((err as Error)?.name !== 'AbortError' && !controller.signal.aborted) {
+          setSuggestions([]);
+          setLookupError(true);
+          setShowSuggestions(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsSuggesting(false);
+      }
+    }, 280);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [form.title, form.category, titleTouched, tab]);
+
+  const applySuggestion = async (s: TitleSuggestion) => {
+    suppressLookupRef.current = true;
+    setShowSuggestions(false);
+    setSuggestions([]);
+    setActiveIdx(-1);
+    setCoverQuery(s.title);
+    setForm((prev) => ({
+      ...prev,
+      title: s.title,
+      creator: s.creator || prev.creator,
+      genre: s.genre || prev.genre,
+      platform: s.platform || prev.platform,
+      pages: s.pages && isBookCategory(prev.category) ? s.pages : prev.pages,
+      hours: s.hours !== undefined && prev.hours === 0 ? s.hours : prev.hours,
+      minutes: s.minutes !== undefined && prev.hours === 0 && prev.minutes === 0 ? s.minutes : prev.minutes,
+      coverUrl: s.coverUrl || prev.coverUrl,
+      coverStyle: s.coverUrl ? 'poster' : prev.coverStyle,
+    }));
+
+    const parts: string[] = [];
+    if (s.creator) parts.push('twórca');
+    if (s.genre) parts.push('gatunek');
+    if (s.pages) parts.push(`${s.pages} str.`);
+    if (s.hours !== undefined || s.minutes !== undefined) {
+      parts.push(`${s.hours ?? 0}h ${s.minutes ?? 0}m`);
+    }
+    if (s.coverUrl) parts.push('okładka');
+    setAutofillNote(`Uzupełniono z ${s.source}${parts.length ? ` (${parts.join(', ')})` : ''}.`);
+
+    if (s.tvMazeId && isSeriesCategory(form.category)) {
+      const details = await fetchTvMazeSeriesDetails(s.tvMazeId);
+      if (details.totalSeasons || details.totalEpisodes) {
+        setForm((prev) => ({
+          ...prev,
+          totalSeasons: details.totalSeasons ?? prev.totalSeasons,
+          totalEpisodes: details.totalEpisodes ?? prev.totalEpisodes,
+        }));
+        const epParts = [
+          details.totalSeasons ? `${details.totalSeasons} sez.` : null,
+          details.totalEpisodes ? `${details.totalEpisodes} odc.` : null,
+        ].filter(Boolean);
+        if (epParts.length) {
+          setAutofillNote(`Uzupełniono z ${s.source} (${[...parts, ...epParts].join(', ')}).`);
+        }
+      }
+    }
+  };
 
   const update = <K extends keyof CatalogItem>(key: K, value: CatalogItem[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -255,21 +402,177 @@ export function ItemFormModal({
           {tab === 'basic' && (
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block space-y-1 text-xs font-medium sm:col-span-2" style={{ color: 'var(--text-muted)' }}>
-                  <span>Tytuł *</span>
-                  <input
-                    type="text"
-                    required
-                    value={form.title}
-                    onChange={(e) => {
-                      update('title', e.target.value);
-                      if (!coverQuery) setCoverQuery(e.target.value);
-                    }}
-                    placeholder="Np. Cień wiatru lub Gris"
-                    className="w-full rounded-lg border px-3 py-2 text-sm"
-                    style={inputStyle}
-                  />
-                </label>
+                <div ref={autocompleteRef} className="relative space-y-1 sm:col-span-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="item-title-input"
+                      className="text-xs font-medium"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      Tytuł *
+                    </label>
+                    <span className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-subtle)' }}>
+                      {isSuggesting ? (
+                        <>
+                          <Loader2 className="h-3 w-3 animate-spin" style={{ color: 'var(--accent)' }} />
+                          <span>Szukam podpowiedzi…</span>
+                        </>
+                      ) : (
+                        <span>Autouzupełnianie według wybranej kategorii</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+                      style={{ color: 'var(--text-subtle)' }}
+                    />
+                    <input
+                      id="item-title-input"
+                      type="text"
+                      required
+                      autoComplete="off"
+                      role="combobox"
+                      aria-expanded={showSuggestions && (suggestions.length > 0 || lookupError)}
+                      aria-controls="title-autocomplete-listbox"
+                      aria-autocomplete="list"
+                      value={form.title}
+                      onFocus={() => {
+                        if (suggestions.length > 0) setShowSuggestions(true);
+                      }}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTitleTouched(true);
+                        setAutofillNote('');
+                        update('title', val);
+                        setCoverQuery(val);
+                      }}
+                      onKeyDown={(e) => {
+                        if (!showSuggestions || suggestions.length === 0) return;
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setActiveIdx((prev) => (prev + 1) % suggestions.length);
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setActiveIdx((prev) => (prev - 1 + suggestions.length) % suggestions.length);
+                        } else if (e.key === 'Enter' && activeIdx >= 0 && suggestions[activeIdx]) {
+                          e.preventDefault();
+                          void applySuggestion(suggestions[activeIdx]);
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setShowSuggestions(false);
+                        }
+                      }}
+                      placeholder={
+                        isBookCategory(form.category)
+                          ? 'Np. Cień wiatru, Dune, Wiedźmin…'
+                          : isMovieCategory(form.category)
+                            ? 'Np. Dzień świra, Interstellar…'
+                            : isSeriesCategory(form.category)
+                              ? 'Np. Dark, The Bear, Wiedźmin…'
+                              : 'Np. Gris, Baldur’s Gate 3, Stardew Valley…'
+                      }
+                      className="w-full rounded-lg border py-2 pr-3 pl-9 text-sm"
+                      style={inputStyle}
+                    />
+                  </div>
+
+                  {autofillNote && (
+                    <p className="text-[11px] font-medium" style={{ color: 'var(--sage)' }}>
+                      {autofillNote}
+                    </p>
+                  )}
+
+                  {showSuggestions && (suggestions.length > 0 || (!isSuggesting && titleTouched && form.title.trim().length >= 2)) && (
+                    <div
+                      id="title-autocomplete-listbox"
+                      role="listbox"
+                      aria-label="Podpowiedzi tytułów"
+                      className="absolute right-0 left-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border shadow-xl"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-strong)',
+                        boxShadow: 'var(--shadow-card-hover)',
+                      }}
+                    >
+                      {suggestions.length === 0 ? (
+                        <p className="px-3.5 py-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+                          {lookupError
+                            ? 'Nie udało się pobrać podpowiedzi online — możesz wpisać dane ręcznie.'
+                            : 'Brak podpowiedzi dla tej frazy — możesz dodać wpis ręcznie.'}
+                        </p>
+                      ) : (
+                        suggestions.map((s, idx) => {
+                          const isActive = idx === activeIdx;
+                          const CategoryIcon = isBookCategory(form.category)
+                            ? BookOpen
+                            : isMovieCategory(form.category)
+                              ? Clapperboard
+                              : isSeriesCategory(form.category)
+                                ? Tv
+                                : Gamepad2;
+                          const metaBits = [
+                            s.creator || null,
+                            s.releaseYear ? String(s.releaseYear) : null,
+                            s.genre || null,
+                            s.pages ? `${s.pages} str.` : null,
+                            s.hours !== undefined || s.minutes !== undefined
+                              ? `${s.hours ?? 0}h ${s.minutes ?? 0}m`
+                              : null,
+                          ].filter(Boolean);
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onMouseEnter={() => setActiveIdx(idx)}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                void applySuggestion(s);
+                              }}
+                              className="flex w-full items-center gap-3 border-b px-3 py-2.5 text-left transition-colors last:border-b-0"
+                              style={{
+                                borderColor: 'var(--border-line)',
+                                backgroundColor: isActive ? 'var(--bg-linen)' : 'transparent',
+                              }}
+                            >
+                              <div
+                                className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border"
+                                style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-canvas)' }}
+                              >
+                                {s.coverUrl ? (
+                                  <img
+                                    src={s.coverUrl}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <CategoryIcon className="h-4 w-4" style={{ color: 'var(--text-subtle)' }} />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold" style={{ color: 'var(--text-main)' }}>
+                                  {s.title}
+                                </p>
+                                <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                  {metaBits.length > 0 ? metaBits.join(' · ') : 'Brak dodatkowych metadanych'}
+                                </p>
+                              </div>
+                              <span
+                                className="shrink-0 text-[10px] font-medium whitespace-nowrap"
+                                style={{ color: 'var(--text-subtle)' }}
+                              >
+                                {s.source}
+                              </span>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
                 <label className="block space-y-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                   <span>Autor / Studio</span>
                   <input
@@ -338,12 +641,18 @@ export function ItemFormModal({
                   <span>Gatunek</span>
                   <input
                     type="text"
+                    list="genre-suggestions-list"
                     value={form.genre}
                     onChange={(e) => update('genre', e.target.value)}
                     placeholder="Np. Cozy / Przygodowa"
                     className="w-full rounded-lg border px-3 py-2 text-sm"
                     style={inputStyle}
                   />
+                  <datalist id="genre-suggestions-list">
+                    {genreSuggestions.map((g) => (
+                      <option key={g} value={g} />
+                    ))}
+                  </datalist>
                 </label>
                 <label className="block space-y-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                   <span>Platforma / Wydanie</span>
@@ -842,11 +1151,17 @@ export function ItemFormModal({
                   <span>Nazwa serii / sagi</span>
                   <input
                     type="text"
+                    list="series-suggestions-list"
                     value={form.seriesName || ''}
                     onChange={(e) => update('seriesName', e.target.value || undefined)}
                     className="w-full rounded-lg border px-3 py-2 text-sm"
                     style={inputStyle}
                   />
+                  <datalist id="series-suggestions-list">
+                    {seriesSuggestions.map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
                 </label>
                 <label className="block space-y-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                   <span>Tom / część</span>

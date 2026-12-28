@@ -350,7 +350,7 @@ export function CatalogView({
                 <tr
                   key={item.id}
                   onClick={() => onOpenItem(item)}
-                  className="cursor-pointer transition-colors hover:opacity-85"
+                  className="cursor-pointer transition-colors hover:bg-[var(--bg-linen)]/60"
                 >
                   <td className="px-4 py-3">
                     <p className="font-serif-display text-base font-semibold" style={{ color: 'var(--text-main)' }}>

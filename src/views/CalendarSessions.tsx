@@ -70,10 +70,10 @@ export function CalendarSessionsView({
 
   const getHeatColor = (mins: number) => {
     if (mins <= 0) return 'var(--bg-linen)';
-    if (mins < 40) return '#EAC8C6';
-    if (mins < 85) return '#CC7E83';
-    if (mins < 130) return '#A63C4D';
-    return '#841C31';
+    if (mins < 40) return 'var(--heat-1)';
+    if (mins < 85) return 'var(--heat-2)';
+    if (mins < 130) return 'var(--heat-3)';
+    return 'var(--heat-4)';
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -220,11 +220,11 @@ export function CalendarSessionsView({
                       key={item.id}
                       type="button"
                       onClick={() => onOpenItem(item)}
-                      className="flex items-center gap-2.5 rounded-xl border p-2 text-left transition-colors hover:opacity-85"
+                      className="flex items-center gap-2.5 rounded-xl border p-2 text-left transition-colors hover:border-[var(--border-strong)]"
                       style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-linen)' }}
                     >
-                      <div className="h-12 w-9 shrink-0 overflow-hidden rounded-t-lg rounded-b-sm">
-                        <CoverArtwork item={item} compact />
+                      <div className="h-12 w-9 shrink-0 overflow-hidden rounded-t-lg rounded-b-sm shadow-xs">
+                        <CoverArtwork item={item} compact iconOnly />
                       </div>
                       <div className="min-w-0 pr-2">
                         <p className="max-w-[160px] truncate text-xs font-semibold" style={{ color: 'var(--text-main)' }}>

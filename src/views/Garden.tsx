@@ -123,6 +123,28 @@ export function GardenView({
         nightMode={nightMode}
       />
 
+      <div
+        className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-b pb-4 text-xs"
+        style={{ borderColor: 'var(--border-line)', color: 'var(--text-muted)' }}
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#9B1F37' }} />
+          Róża, piwonia, tulipan, lawenda, słonecznik i drzewko cytrusowe — książki
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#E8B85A' }} />
+          Lampion kinowy i kula — filmy
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#B589E8' }} />
+          Latarenka wschodnia — seriale
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: '#D95E2E' }} />
+          Gwiazda andaluzyjska — gry
+        </span>
+      </div>
+
       <AbanicoDivider label={`Gablota Pieczęci Lakowych (${unlockedCount} / ${badges.length})`} />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

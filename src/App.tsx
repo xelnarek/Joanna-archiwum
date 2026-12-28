@@ -550,41 +550,48 @@ export default function App() {
           </button>
 
           {/* Year Switcher */}
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border p-1" style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-linen)' }}>
-            {data.availableYears.map((yr) => (
+          <div className="space-y-1 rounded-xl border p-1" style={{ borderColor: 'var(--border-line)', backgroundColor: 'var(--bg-linen)' }}>
+            <div className="grid grid-cols-3 gap-1">
+              {data.availableYears.map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setYearFilter(yr)}
+                  className="rounded-lg px-2 py-1 text-center text-xs font-medium tabular-nums transition-colors"
+                  style={{
+                    backgroundColor: yearFilter === yr ? 'var(--bg-surface)' : 'transparent',
+                    color: yearFilter === yr ? 'var(--accent)' : 'var(--text-muted)',
+                    boxShadow: yearFilter === yr ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                  }}
+                >
+                  {yr}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1 border-t pt-1" style={{ borderColor: 'var(--border-line)' }}>
               <button
-                key={yr}
                 type="button"
-                onClick={() => setYearFilter(yr)}
-                className="rounded-lg px-2.5 py-1 text-xs font-medium tabular-nums transition-colors"
+                onClick={() => setYearFilter('all')}
+                className="flex-1 rounded-lg px-2 py-1 text-center text-xs font-medium transition-colors"
                 style={{
-                  backgroundColor: yearFilter === yr ? 'var(--bg-surface)' : 'transparent',
-                  color: yearFilter === yr ? 'var(--accent)' : 'var(--text-muted)',
+                  backgroundColor: yearFilter === 'all' ? 'var(--bg-surface)' : 'transparent',
+                  color: yearFilter === 'all' ? 'var(--accent)' : 'var(--text-muted)',
+                  boxShadow: yearFilter === 'all' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
                 }}
               >
-                {yr}
+                Wszystkie lata
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setYearFilter('all')}
-              className="rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
-              style={{
-                backgroundColor: yearFilter === 'all' ? 'var(--bg-surface)' : 'transparent',
-                color: yearFilter === 'all' ? 'var(--accent)' : 'var(--text-muted)',
-              }}
-            >
-              Wszystkie
-            </button>
-            <button
-              type="button"
-              onClick={handleAddYear}
-              aria-label="Dodaj nowy rok"
-              className="rounded-lg px-2 py-1 text-xs font-medium hover:opacity-80"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              +
-            </button>
+              <button
+                type="button"
+                onClick={handleAddYear}
+                aria-label="Dodaj nowy rok"
+                title="Dodaj nowy rok"
+                className="rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-[var(--bg-surface)]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                +
+              </button>
+            </div>
           </div>
 
           {/* Navigation */}

@@ -264,7 +264,7 @@ export function ProceduralCover({
     >
       <div
         className={`pointer-events-none absolute border ${iconOnly ? 'inset-1 rounded-t-md rounded-b-sm' : `inset-2 ${archRadius} rounded-b-lg`}`}
-        style={{ borderColor: pal.accent, opacity: 0.42 }}
+        style={{ borderColor: pal.accent, opacity: 0.48 }}
       />
       <div className={`relative z-10 flex w-full flex-1 flex-col items-center justify-center ${iconOnly ? '' : compact ? 'gap-1' : 'gap-2.5 px-1'}`}>
         <BotanicalMotifSvg motif={motif} color={pal.accent} className={iconOnly ? 'w-6 h-6' : compact ? 'w-8 h-8' : 'w-12 h-12'} />

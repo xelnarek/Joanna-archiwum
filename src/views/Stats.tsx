@@ -15,7 +15,23 @@ import type { CatalogItem, ViewId, YearFilter } from '../types';
 import { computeYearStats, filterItemsByYear, getItemTotalMinutes } from '../utils/analytics';
 import { formatDuration } from '../utils/formatters';
 
-const CHART_COLORS = ['#841C31', '#A67B35', '#3D5B47', '#B8533B', '#5E4B78', '#2E4C6B'];
+const CHART_COLORS = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-6)',
+];
+
+const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--bg-surface)',
+  borderColor: 'var(--border-strong)',
+  borderRadius: '12px',
+  fontSize: '12px',
+  color: 'var(--text-main)',
+  boxShadow: 'var(--shadow-card-hover)',
+};
 
 export function StatsView({
   items,
@@ -102,7 +118,9 @@ export function StatsView({
         <div className="surface-card rounded-2xl p-5">
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Tempo czytania</p>
           <p className="mt-1 font-serif-display text-2xl font-bold tabular-nums" style={{ color: 'var(--gold)' }}>
-            {stats.readingSpeedPagesPerHour > 0 ? `${stats.readingSpeedPagesPerHour} str./h` : '—'}
+            {stats.readingSpeedPagesPerHour > 0
+              ? `${String(stats.readingSpeedPagesPerHour).replace('.', ',')} str./h`
+              : '—'}
           </p>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Średnia ze stron i godzin</p>
         </div>
@@ -119,18 +137,15 @@ export function StatsView({
               <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 12, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-line)',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  color: 'var(--text-main)',
-                }}
+                cursor={{ fill: 'var(--bg-linen)', opacity: 0.55 }}
+                contentStyle={TOOLTIP_STYLE}
+                itemStyle={{ color: 'var(--text-main)' }}
+                labelStyle={{ color: 'var(--text-muted)', fontWeight: 600 }}
               />
-              <Bar dataKey="booksHours" name="Książki (godz.)" stackId="a" fill="#841C31" />
-              <Bar dataKey="moviesHours" name="Filmy (godz.)" stackId="a" fill="#3D5B47" />
-              <Bar dataKey="seriesHours" name="Seriale (godz.)" stackId="a" fill="#6E4B8A" />
-              <Bar dataKey="gamesHours" name="Gry (godz.)" stackId="a" fill="#A67B35" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="booksHours" name="Książki (godz.)" stackId="a" fill="var(--chart-1)" />
+              <Bar dataKey="moviesHours" name="Filmy (godz.)" stackId="a" fill="var(--chart-3)" />
+              <Bar dataKey="seriesHours" name="Seriale (godz.)" stackId="a" fill="var(--chart-5)" />
+              <Bar dataKey="gamesHours" name="Gry (godz.)" stackId="a" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -150,7 +165,7 @@ export function StatsView({
                     <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: 'var(--text-main)' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -179,7 +194,7 @@ export function StatsView({
                     <Cell key={i} fill={CHART_COLORS[(i + 2) % CHART_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: 'var(--text-main)' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -205,8 +220,13 @@ export function StatsView({
               <BarChart data={moodData} layout="vertical" margin={{ top: 4, right: 16, left: 12, bottom: 4 }}>
                 <XAxis type="number" hide />
                 <YAxis type="category" dataKey="name" width={88} tick={{ fontSize: 12, fill: 'var(--text-main)' }} axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Bar dataKey="value" name="Liczba pozycji" fill="#C0654A" radius={[0, 4, 4, 0]} />
+                <Tooltip
+                  cursor={{ fill: 'var(--bg-linen)', opacity: 0.55 }}
+                  contentStyle={TOOLTIP_STYLE}
+                  itemStyle={{ color: 'var(--text-main)' }}
+                  labelStyle={{ color: 'var(--text-muted)', fontWeight: 600 }}
+                />
+                <Bar dataKey="value" name="Liczba pozycji" fill="var(--chart-4)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
